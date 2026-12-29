@@ -2,6 +2,7 @@
 
 namespace oliverde8\ComfyBundle\DependencyInjection\Compiler;
 
+use oliverde8\ComfyBundle\Command\MakeComfyCommand;
 use oliverde8\ComfyBundle\Manager\ConfigManagerInterface;
 use oliverde8\ComfyBundle\Model\ConfigInterface;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -30,11 +31,24 @@ class ConfigPass implements CompilerPassInterface
 
         // Find all config's
         $configs = $container->findTaggedServiceIds('comfy.config');
+        $namedConfigs = [];
         foreach ($configs as $id => $tags) {
             $definition->addMethodCall('registerConfig', [new Reference($id)]);
 
             $variableName = $this->normalizeIdForVariable($id);
+            $namedConfigs[$variableName] = new Reference($id);
             $container->registerAliasForArgument($id, ConfigInterface::class, $variableName);
+        }
+
+        if ($container->hasDefinition(MakeComfyCommand::class)) {
+            // Untagged services and aliases can also occupy a generated service id.
+            $ids = array_filter(
+                $container->getServiceIds(),
+                static fn (string $id): bool => str_starts_with($id, MakeComfyCommand::SERVICE_PREFIX)
+            );
+            $container->getDefinition(MakeComfyCommand::class)
+                ->setArgument('$configs', $namedConfigs)
+                ->setArgument('$serviceIds', array_values($ids));
         }
     }
 
@@ -45,6 +59,11 @@ class ConfigPass implements CompilerPassInterface
      * @return string
      */
     protected function normalizeIdForVariable(string $id): string
+    {
+        return self::getVariableName($id);
+    }
+
+    public static function getVariableName(string $id): string
     {
         $idParts = explode(".", $id);
 
