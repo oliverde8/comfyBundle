@@ -24,6 +24,11 @@ services:
   oliverde8\ComfyBundle\Command\:
     resource: "../../Command/*"
 
+  oliverde8\ComfyBundle\Command\MakeComfyCommand:
+    arguments:
+      $projectDir: '%kernel.project_dir%'
+      $defaultLocale: '%kernel.default_locale%'
+
   oliverde8\ComfyBundle\Form\:
     resource: "../../Form/*"
 

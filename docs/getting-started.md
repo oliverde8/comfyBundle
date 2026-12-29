@@ -2,7 +2,38 @@
 
 ## Create configs
 
-You will need to first create a new configuration. Todo this declare a service as fallows: 
+### From the command line
+
+In a standard Symfony application with validation and translation enabled, run this in the dev environment.
+
+```sh
+php bin/console make:comfy site/contact_email --type=mail \
+    --name="Contact email" --description="Where to send questions" \
+    --default=team@example.org
+```
+
+This creates `config/packages/app.comfy.site.contact_email.yaml` with the
+`comfy.config` service and adds its name and description to
+`translations/messages.<locale>.yaml` using the application's default locale.
+An existing `.yml` catalogue is also supported. Pass `--locale=en --locale=fr`
+to add the same initial text to both catalogues, then translate it in each file.
+The command refuses to overwrite a service or translation.
+
+The last line prints `Lazy name: $siteContactEmail`. Use that name to inject the config.
+
+```php
+public function __construct(\oliverde8\ComfyBundle\Model\ConfigInterface $siteContactEmail)
+{
+    // $siteContactEmail->get() returns the configured address.
+}
+```
+
+The type defaults to `text`. You can also use `url`, `mail`, `yes_no` or `json`.
+Pass the raw value to `--default`, for example `--default=0` or `--default='{"active":true}'`.
+
+### By hand
+
+You can also declare a config service yourself.
 
 ```yml
 services:

@@ -1,3 +1,7 @@
+# Unreleased
+
+- :star2: Added `make:comfy` to create a config service, add translations and print its autowiring name.
+
 # 1.4.0 
 
 - :star2: Support for symfony 7.0 has been added.
